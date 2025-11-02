@@ -1,0 +1,37 @@
+﻿# DOCUMENTATION: https://github.com/gvenzl/oci-oracle-xe
+services:
+  api:
+    image: template_app_api
+    container_name: template_app_api
+    build:
+      context: .
+      dockerfile: Api/Dockerfile
+    ports:
+      - "8080:80" # HTTP
+      - "8081:443" # HTTPS  
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+    
+    volumes:
+      - ./Api/appsettings.json:/app/appsettings.json:ro
+      - ./Api/appsettings.Development.json:/app/appsettings.Development.json:ro
+   
+# Ejemplo de como configurar una base de datos para la app 
+  app_db:
+    image: gvenzl/oracle-xe:11.2.0.2
+    container_name: template_app_db
+    restart: unless-stopped
+    ports:
+      - "1525:1521"
+    environment:
+      ORACLE_PASSWORD: root
+      ORACLE_DATABASE: APPDB
+      APP_USER: APPDB
+      APP_USER_PASSWORD: APPDB
+    volumes:
+      - ./docker/database/container-entrypoint-initdb.d:/home/gvenzl/init_scripts:ro
+      - app_db_data:/u01/app/oracle/oradata
+
+volumes:
+  app_db_data:
+    name: app_db_data
